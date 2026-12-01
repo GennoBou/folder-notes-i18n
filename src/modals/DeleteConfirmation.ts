@@ -17,24 +17,23 @@ export default class DeleteConfirmationModal extends Modal {
 		const modalTitle = contentEl.createDiv({ cls: 'fn-modal-title' });
 		const modalContent = contentEl.createDiv({ cls: 'fn-modal-content' });
 		modalTitle.createEl('h2', { text: t('Delete folder note') });
-		// eslint-disable-next-line max-len
 		modalContent.createEl('p', { text: t('Are you sure you want to...#ec48b1', { name: this.file.name }) });
 		switch (plugin.settings.deleteFilesAction) {
 			case 'trash':
 				modalContent.createEl('p', { text: t('It will be moved to your system trash.') });
 				break;
 			case 'obsidianTrash':
-				// eslint-disable-next-line max-len
 				modalContent.createEl('p', { text: t('It will be moved to your...#02fec7') });
 				break;
 			case 'delete':
-				modalContent
-					.createEl('p', { text: 'It will be permanently deleted.' })
-					.setCssStyles({ color: 'red' });
+				modalContent.createEl('p', {
+					text: 'It will be permanently deleted.',
+					cls: 'fn-warning-text',
+				});
 				break;
 		}
 
-		const buttonContainer = contentEl.createEl('div', { cls: 'modal-button-container' });
+		const buttonContainer = contentEl.createDiv({ cls: 'modal-button-container' });
 
 		if (!Platform.isMobile) {
 			const checkbox = buttonContainer.createEl('label', { cls: 'mod-checkbox' });
@@ -48,18 +47,18 @@ export default class DeleteConfirmationModal extends Modal {
 				} else {
 					plugin.settings.showDeleteConfirmation = true;
 				}
-				plugin.saveSettings();
+				void plugin.saveSettings();
 			});
 		} else {
 			const confirmButton = buttonContainer.createEl('button', {
 				text: t('Delete and don t ask aga...#eeff75'),
 				cls: 'mod-destructive',
 			});
-			confirmButton.addEventListener('click', async () => {
+			confirmButton.addEventListener('click', () => {
 				plugin.settings.showDeleteConfirmation = false;
-				plugin.saveSettings();
+				void plugin.saveSettings();
 				this.close();
-				deleteFolderNote(plugin, this.file, false);
+				void deleteFolderNote(plugin, this.file, false);
 			});
 		}
 
@@ -67,9 +66,9 @@ export default class DeleteConfirmationModal extends Modal {
 			text: t('Delete'),
 			cls: 'mod-warning',
 		});
-		deleteButton.addEventListener('click', async () => {
+		deleteButton.addEventListener('click', () => {
 			this.close();
-			deleteFolderNote(plugin, this.file, false);
+			void deleteFolderNote(plugin, this.file, false);
 		});
 		deleteButton.focus();
 
@@ -77,7 +76,7 @@ export default class DeleteConfirmationModal extends Modal {
 			text: t('Cancel'),
 			cls: 'mod-cancel',
 		});
-		cancelButton.addEventListener('click', async () => {
+		cancelButton.addEventListener('click', () => {
 			this.close();
 		});
 	}

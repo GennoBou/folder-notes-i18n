@@ -26,7 +26,6 @@ export default class PatternSettings extends Modal {
 
 		new Setting(contentEl)
 			.setName(t('Include subfolders'))
-			// eslint-disable-next-line max-len
 			.setDesc(t('Choose if the subfolders of every folder that matches this pattern should also be excluded'))
 			.addToggle((toggle) =>
 				toggle
@@ -52,7 +51,6 @@ export default class PatternSettings extends Modal {
 
 		new Setting(contentEl)
 			.setName(t('Disable auto creation of folder notes in this folder'))
-			// eslint-disable-next-line max-len
 			.setDesc(t('Choose if a folder note...#a3d427'))
 			.addToggle((toggle) =>
 				toggle

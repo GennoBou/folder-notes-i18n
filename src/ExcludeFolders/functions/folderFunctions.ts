@@ -141,7 +141,7 @@ export function getExcludedFolder(
 		excluded = applyWhitelistOverrides(excluded, whitelist);
 	}
 
-	return defaultExcludedIfEmpty(excluded) as ExcludedFolder | ExcludePattern | undefined;
+	return defaultExcludedIfEmpty(excluded);
 }
 
 export function getDetachedFolder(
@@ -255,7 +255,7 @@ export function addExcludeFolderListItem(
 		cb.setValue(excludedFolder.path || '');
 		cb.onChange((value) => {
 			if (value.startsWith('{regex}') || value.includes('*')) {
-				deleteExcludedFolder(plugin, excludedFolder);
+				void deleteExcludedFolder(plugin, excludedFolder);
 				const pattern = new ExcludePattern(
 					value,
 					plugin.settings.excludeFolders.length,
@@ -335,7 +335,7 @@ export function addExcludeFolderListItem(
 		cb.setIcon('trash-2');
 		cb.setTooltip(t('Delete excluded folder'));
 		cb.onClick(() => {
-			deleteExcludedFolder(plugin, excludedFolder);
+			void deleteExcludedFolder(plugin, excludedFolder);
 			setting.clear();
 			setting.settingEl.remove();
 		});

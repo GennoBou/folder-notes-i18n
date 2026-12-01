@@ -322,7 +322,7 @@ export class SettingsTab extends PluginSettingTab {
 			await this.save();
 		}
 		SETTING_EFFECTS[key]?.(this, value);
-		if (this.usesSettingDefinitions()) {
+		if (requireApiVersion('1.13.0')) {
 			this.refreshDomState();
 		}
 	}
@@ -334,15 +334,11 @@ export class SettingsTab extends PluginSettingTab {
 
 	async saveOverviewDefaults(): Promise<void> {
 		await this.save();
-		this.plugin.updateOverviewView(this.plugin);
-	}
-
-	usesSettingDefinitions(): boolean {
-		return requireApiVersion('1.13.0');
+		void this.plugin.updateOverviewView(this.plugin);
 	}
 
 	refresh(): void {
-		if (this.usesSettingDefinitions()) {
+		if (requireApiVersion('1.13.0')) {
 			this.update();
 		} else {
 			this.display();
@@ -351,9 +347,8 @@ export class SettingsTab extends PluginSettingTab {
 
 	display(): void {
 		const { plugin } = this;
-		const settingsTab = this;
 		plugin.settingsOpened = true;
-		const { containerEl } = settingsTab;
+		const { containerEl } = this;
 		if (!plugin.settings.persistentSettingsTab.afterChangingTab) {
 			plugin.settings.settingsTab = this.TABS.GENERAL.id;
 		}
@@ -361,9 +356,9 @@ export class SettingsTab extends PluginSettingTab {
 		containerEl.empty();
 
 		const tabBar = containerEl.createEl('nav', { cls: 'fn-settings-tab-bar' });
-		for (const [tabId, tabInfo] of Object.entries(settingsTab.TABS)) {
-			const tabEl = tabBar.createEl('div', { cls: 'fn-settings-tab' });
-			tabEl.createEl('div', { cls: 'fn-settings-tab-name', text: t(tabInfo.name) });
+		for (const [tabId, tabInfo] of Object.entries(this.TABS)) {
+			const tabEl = tabBar.createDiv({ cls: 'fn-settings-tab' });
+			tabEl.createDiv({ cls: 'fn-settings-tab-name', text: t(tabInfo.name) });
 			if (
 				plugin.settings.settingsTab.toLocaleLowerCase() ===
 					tabId.toLocaleLowerCase()
@@ -377,14 +372,14 @@ export class SettingsTab extends PluginSettingTab {
 					void plugin.saveSettings();
 				}
 				tabEl.addClass('fn-settings-tab-active');
-				settingsTab.renderSettingsPage(tabId);
+				this.renderSettingsPage(tabId);
 			});
 		}
-		settingsTab.settingsPage = containerEl.createDiv({ cls: 'fn-settings-page' });
+		this.settingsPage = containerEl.createDiv({ cls: 'fn-settings-page' });
 		if (plugin.settings.persistentSettingsTab) {
-			settingsTab.renderSettingsPage(plugin.settings.settingsTab);
+			this.renderSettingsPage(plugin.settings.settingsTab);
 		} else {
-			settingsTab.renderSettingsPage(this.TABS.GENERAL.id);
+			this.renderSettingsPage(this.TABS.GENERAL.id);
 		}
 	}
 

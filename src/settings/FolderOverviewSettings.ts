@@ -40,7 +40,6 @@ export async function renderFolderOverview(settingsTab: SettingsTab): Promise<vo
 	containerEl.createEl('h3', { text: t('Global settings') });
 	new Setting(containerEl)
 		.setName(t('Auto-update links without opening the overview'))
-		// eslint-disable-next-line max-len
 		.setDesc(t('If enabled the links tha...#31993e'))
 		.addToggle((toggle) =>
 			toggle
