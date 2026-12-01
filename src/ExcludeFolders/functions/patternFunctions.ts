@@ -73,7 +73,7 @@ export function getExcludedFoldersByPattern(
 ): ExcludePattern[] {
 	return plugin.settings.excludeFolders
 		.filter((s) => s.type === 'pattern')
-		.filter((pattern) => matchesPatternSpec(pattern.string, folderName)) as ExcludePattern[];
+		.filter((pattern) => matchesPatternSpec(pattern.string, folderName));
 }
 
 export function getExcludedFoldersByAncestorPattern(
@@ -92,11 +92,9 @@ export function getExcludedFolderByPattern(
 	plugin: FolderNotesPlugin,
 	folderName: string,
 ): ExcludePattern | undefined {
-	return (
-		plugin.settings.excludeFolders
-			.filter((s) => s.type === 'pattern')
-			.find((pattern) => matchesPatternSpec(pattern.string, folderName))
-	) as ExcludePattern | undefined;
+	return plugin.settings.excludeFolders
+		.filter((s) => s.type === 'pattern')
+		.find((pattern) => matchesPatternSpec(pattern.string, folderName));
 }
 
 export function addExcludePatternListItem(

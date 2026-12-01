@@ -18,7 +18,7 @@ export async function renderExcludeFolders(settingsTab: SettingsTab): Promise<vo
 		.setHeading()
 		.setClass('fn-excluded-folder-heading')
 		.setName(t('Manage excluded folders'));
-	const desc3 = document.createDocumentFragment();
+	const desc3 = createFragment();
 	desc3.append(
 		t('Add regex at the beginni...#24a3c9'),
 		desc3.createEl('br'),

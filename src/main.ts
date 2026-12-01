@@ -288,8 +288,7 @@ export default class FolderNotesPlugin extends Plugin {
 		if (fileExplorerPlugin) {
 			const fileExplorerInstance = fileExplorerPlugin as unknown as FileExplorerPluginLike;
 			const originalRevealInFolder =
-				(fileExplorerInstance.revealInFolder as unknown as FileExplorerPluginLike['revealInFolder'])
-					.bind(fileExplorerInstance);
+				fileExplorerInstance.revealInFolder.bind(fileExplorerInstance);
 			fileExplorerInstance.revealInFolder = (file: TAbstractFile): void => {
 				if (file instanceof TFile) {
 					const folder = getFolder(this, file);
@@ -335,17 +334,16 @@ export default class FolderNotesPlugin extends Plugin {
 		const { clipboardManager } = editMode;
 		const clipboardProto = Object.getPrototypeOf(clipboardManager) as ClipboardManagerLike;
 
-		const originalHandleDragOver =
-			clipboardProto.handleDragOver as unknown as ClipboardManagerLike['handleDragOver'];
-		const originalHandleDrop =
-			clipboardProto.handleDrop as unknown as ClipboardManagerLike['handleDrop'];
-		const folderNotePlugin = this;
+		const originalHandleDragOver = clipboardProto.handleDragOver;
+		const originalHandleDrop = clipboardProto.handleDrop;
+		const folderNoteOf = (folder: TFolder): TFile | null | undefined =>
+			getFolderNote(this, folder.path);
 		clipboardProto.handleDragOver = function (evt: DragEvent, ...args: unknown[]): void {
 			const { dragManager } = (this as ClipboardManagerLike).app;
 			const draggable = dragManager?.draggable;
 
 			if (draggable?.file instanceof TFolder) {
-				const folderNote = getFolderNote(folderNotePlugin, draggable.file.path);
+				const folderNote = folderNoteOf(draggable.file);
 				if (folderNote) {
 					dragManager.setAction(
 						window.i18next.t('interface.drag-and-drop.insert-link-here'),
@@ -362,7 +360,7 @@ export default class FolderNotesPlugin extends Plugin {
 			const draggable = dragManager?.draggable;
 
 			if (draggable?.file instanceof TFolder) {
-				const folderNote = getFolderNote(folderNotePlugin, draggable.file.path);
+				const folderNote = folderNoteOf(draggable.file);
 				if (folderNote) {
 					draggable.file = folderNote;
 					draggable.type = 'file';
@@ -556,7 +554,6 @@ export default class FolderNotesPlugin extends Plugin {
 				});
 			}
 		} catch (e) {
-			// eslint-disable-next-line max-len
 			new Notice(t('Error creating folder ov...#02cade'));
 			console.error(e);
 		}

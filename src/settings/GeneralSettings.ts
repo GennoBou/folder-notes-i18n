@@ -1,6 +1,4 @@
 import { t, tDom } from 'src/i18n';
-
-/* eslint-disable max-len */
 import { Setting, Platform } from 'obsidian';
 import type { SettingsTab } from './SettingsTab';
 import { ListComponent } from '../functions/ListComponent';
@@ -14,7 +12,7 @@ import RenameFolderNotesModal from './modals/RenameFns';
 
 let debounceTimer: number | undefined;
 
-// eslint-disable-next-line complexity
+// eslint-disable-next-line complexity -- renders every general setting in one pass
 export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 	const containerEl = settingsTab.settingsPage;
 	const nameSetting = new Setting(containerEl)
@@ -54,7 +52,7 @@ export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 						settingsTab.plugin,
 						t('Rename all existing folder notes'),
 						t('When you click on Confir...#84cbcb'),
-						settingsTab.renameFolderNotes,
+						() => settingsTab.renameFolderNotes(),
 						[settingsTab.plugin.settings.oldFolderNoteName ?? '{{folder_name}}'])
 						.open();
 				}),
@@ -121,7 +119,7 @@ export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 			dropdown
 				.setValue(defaultType)
 				.onChange(async (value: string) => {
-					settingsTab.plugin.settings.folderNoteType = value as '.md' | '.canvas' | '.ask';
+					settingsTab.plugin.settings.folderNoteType = value;
 					void settingsTab.plugin.saveSettings();
 					settingsTab.refresh();
 				});
@@ -129,7 +127,7 @@ export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 
 	const setting0 = new Setting(containerEl);
 	setting0.setName(t('Supported file types'));
-	const desc0 = document.createDocumentFragment();
+	const desc0 = createFragment();
 	desc0.append(
 		t('Specify which file types...#f90077'),
 	);
@@ -253,7 +251,7 @@ export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 						settingsTab.plugin,
 						t('Switch storage location'),
 						t('When you click on Confir...#0873e0'),
-						settingsTab.switchStorageLocation,
+						(oldMethod) => settingsTab.switchStorageLocation(oldMethod),
 						[oldStorageLocation],
 					).open();
 				}),
@@ -483,10 +481,11 @@ export async function renderGeneral(settingsTab: SettingsTab): Promise<void> {
 
 	settingsTab.settingsPage.createEl('h3', { text: t('Integration & compatibility') });
 
-	const link = activeDocument.createElement('a');
-	link.href = 'https://github.com/snezhig/obsidian-front-matter-title';
-	link.textContent = t('Front matter title plugin');
-	link.target = '_blank';
+	const link = createEl('a', {
+		text: t('Front matter title plugin'),
+		href: 'https://github.com/snezhig/obsidian-front-matter-title',
+		attr: { target: '_blank' },
+	});
 
 	const desc1 = tDom(
 		'Allows you to use the li...#11733a',

@@ -23,9 +23,9 @@ export function registerFileExplorerObserver(plugin: FolderNotesPlugin): void {
 			if (!activeLeaf) return;
 
 			const titleContainer = activeLeaf.querySelector('.view-header-title-container');
-			if (!(titleContainer instanceof HTMLElement)) return;
+			if (!titleContainer?.instanceOf(HTMLElement)) return;
 
-			updateFolderNamesInPath(plugin, titleContainer);
+			void updateFolderNamesInPath(plugin, titleContainer);
 		}),
 	);
 }
@@ -47,7 +47,7 @@ function initializeBreadcrumbs(plugin: FolderNotesPlugin): void {
 	if (!titleContainers.length) return;
 	titleContainers.forEach((container) => {
 		if (!(container.instanceOf(HTMLElement))) return;
-		scheduleIdle(() => updateFolderNamesInPath(plugin, container), { timeout: 1000 });
+		scheduleIdle(() => { void updateFolderNamesInPath(plugin, container); }, { timeout: 1000 });
 	});
 }
 
@@ -77,7 +77,7 @@ function observeFolderTitleMutations(plugin: FolderNotesPlugin): void {
 		});
 	});
 
-	fileExplorerMutationObserver.observe(document, { childList: true, subtree: true });
+	fileExplorerMutationObserver.observe(window.document, { childList: true, subtree: true });
 }
 
 function getAffectedFolderPath(target: Node): string | null {
@@ -95,7 +95,7 @@ function initializeAllFolderTitles(plugin: FolderNotesPlugin): void {
 		if (!folderEl) continue;
 
 		const folderPath = folderEl.getAttribute('data-path') || '';
-		setupFolderTitle(folderTitle, plugin, folderPath);
+		void setupFolderTitle(folderTitle, plugin, folderPath);
 	}
 }
 
@@ -117,12 +117,12 @@ function processAddedFolders(node: HTMLElement, plugin: FolderNotesPlugin): void
 				const retryFolderEl = folderTitle.closest('.nav-folder-title');
 				const retryFolderPath = retryFolderEl?.getAttribute('data-path') || '';
 				if (retryFolderEl && retryFolderPath) {
-					setupFolderTitle(folderTitle, plugin, retryFolderPath);
+					void setupFolderTitle(folderTitle, plugin, retryFolderPath);
 				}
 			}, RETRY_TIMEOUT);
 			return;
 		}
-		setupFolderTitle(folderTitle, plugin, folderPath);
+		void setupFolderTitle(folderTitle, plugin, folderPath);
 	});
 }
 
@@ -138,7 +138,7 @@ async function setupFolderTitle(
 	await updateCSSClassesForFolder(folderPath, plugin);
 
 	if (plugin.settings.frontMatterTitle.enabled) {
-		plugin.fmtpHandler?.fmptUpdateFolderName(
+		void plugin.fmtpHandler?.fmptUpdateFolderName(
 			{ id: '', result: false, path: folderPath, pathOnly: false },
 			false,
 		);
@@ -151,7 +151,7 @@ async function setupFolderTitle(
 		plugin.mouseEvent = event;
 
 		if (!Keymap.isModEvent(event)) return;
-		if (!(event.target instanceof HTMLElement)) return;
+		if (!event.targetNode?.instanceOf(HTMLElement)) return;
 
 		const folderNote = getFolderNote(plugin, folderPath);
 		if (!folderNote) return;
@@ -160,7 +160,7 @@ async function setupFolderTitle(
 			event,
 			source: 'preview',
 			hoverParent: { file: folderNote },
-			targetEl: event.target,
+			targetEl: event.targetNode,
 			linktext: folderNote.basename,
 			sourcePath: folderNote.path,
 		});
@@ -174,7 +174,7 @@ async function setupFolderTitle(
 	});
 }
 
-// eslint-disable-next-line complexity
+// eslint-disable-next-line complexity -- one branch per breadcrumb state
 async function updateFolderNamesInPath(
 	plugin: FolderNotesPlugin,
 	titleContainer: HTMLElement,
@@ -188,7 +188,7 @@ async function updateFolderNamesInPath(
 	}
 
 	for (const breadcrumb of Array.from(titleParent?.childNodes ?? [])) {
-		if (!(breadcrumb instanceof HTMLElement)) continue;
+		if (!breadcrumb.instanceOf(HTMLElement)) continue;
 		if (breadcrumb.classList.contains('view-header-breadcrumb-separator')) {
 			if (breadcrumb.nextSibling === null) {
 				breadcrumb.classList.add('is-last-separator');
@@ -231,12 +231,12 @@ async function updateFolderNamesInPath(
 		breadcrumb?.setAttribute('data-path', path.slice(0, -TRAILING_SLASH_LENGTH));
 		if (!breadcrumb.onclick) {
 			breadcrumb.addEventListener('click', (e) => {
-				handleViewHeaderClick(e, plugin);
+				void handleViewHeaderClick(e, plugin);
 			}, { capture: true });
 		}
 
 		if (plugin.settings.frontMatterTitle.enabled) {
-			plugin.fmtpHandler?.fmptUpdateFolderName(
+			void plugin.fmtpHandler?.fmptUpdateFolderName(
 				{ id: '', result: false, path: folderPath, pathOnly: true, breadcrumb: breadcrumb },
 				true,
 			);
@@ -249,12 +249,9 @@ async function updateFolderNamesInPath(
 // - options: Optional object with a 'timeout' property (in milliseconds).
 function scheduleIdle(callback: () => void, options?: { timeout: number }): void {
 	const DEFAULT_IDLE_TIMEOUT = 200;
-	if ('requestIdleCallback' in window) {
-		const windowWithIdle = window as Window & {
-			requestIdleCallback: (callback: () => void, options?: { timeout: number }) => void
-		};
-		windowWithIdle.requestIdleCallback(callback, options);
+	if (typeof window.requestIdleCallback === 'function') {
+		window.requestIdleCallback(callback, options);
 	} else {
-		globalThis.setTimeout(callback, options?.timeout || DEFAULT_IDLE_TIMEOUT);
+		window.setTimeout(callback, options?.timeout || DEFAULT_IDLE_TIMEOUT);
 	}
 }
