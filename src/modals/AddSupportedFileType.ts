@@ -1,8 +1,8 @@
 import { t } from 'src/i18n';
 import { Modal, Setting, Notice, type App } from 'obsidian';
-import type { SettingsTab } from 'src/settings/SettingsTab';
+import type { SettingsTab } from '../settings/SettingsTab';
 import type FolderNotesPlugin from '../main';
-import type { ListComponent } from 'src/functions/ListComponent';
+import type { ListComponent } from '../functions/ListComponent';
 
 export default class AddSupportedFileModal extends Modal {
 	plugin: FolderNotesPlugin;

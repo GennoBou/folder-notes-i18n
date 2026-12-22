@@ -1,7 +1,7 @@
 import { t } from 'src/i18n';
 import { TFile, TFolder, Vault, AbstractInputSuggest, type TAbstractFile } from 'obsidian';
 import type FolderNotesPlugin from '../main';
-import { getTemplatePlugins } from 'src/template';
+import { getTemplatePlugins } from '../template';
 
 interface TemplateSuggestion {
 	path: string;

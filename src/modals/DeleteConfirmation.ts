@@ -1,7 +1,7 @@
 import { t } from 'src/i18n';
 import { Modal, Platform, type App, type TFile } from 'obsidian';
 import type FolderNotesPlugin from '../main';
-import { deleteFolderNote } from 'src/functions/folderNoteFunctions';
+import { deleteFolderNote } from '../functions/folderNoteFunctions';
 export default class DeleteConfirmationModal extends Modal {
 	plugin: FolderNotesPlugin;
 	app: App;
