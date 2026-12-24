@@ -1,6 +1,6 @@
-import { t } from 'src/i18n';
+import { t } from '../../i18n';
 import BackupWarningModal from './BackupWarning';
-import type FolderNotesPlugin from 'src/main';
+import type FolderNotesPlugin from '../../main';
 import { Setting } from 'obsidian';
 
 export default class RenameFolderNotesModal extends BackupWarningModal {

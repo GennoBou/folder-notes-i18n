@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../../i18n';
 import type FolderNotesPlugin from '../../main';
 import { getFolderNameFromPathString, getFolderPathFromString } from '../../functions/utils';
 import type { WhitelistedFolder } from '../WhitelistFolder';
