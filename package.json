@@ -1,6 +1,6 @@
 {
   "name": "folder-notes-i18n",
-  "version": "26.12.9",
+  "version": "26.12.24",
   "description": "Adds Folder Notes to the default file tree.",
   "main": "main.js",
   "scripts": {
