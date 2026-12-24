@@ -1,4 +1,4 @@
-import { t, tDom } from 'src/i18n';
+import { t, tDom } from '../i18n';
 import { Setting, Platform } from 'obsidian';
 import type { SettingsTab } from './SettingsTab';
 import { ListComponent } from '../functions/ListComponent';

@@ -19,19 +19,19 @@ import {
 } from '../ExcludeFolders/functions/folderFunctions';
 import { ExcludedFolder } from '../ExcludeFolders/ExcludeFolder';
 import { getDefaultTemplate, openExcalidrawView } from './excalidraw';
-import { AskForExtensionModal } from 'src/modals/AskForExtension';
+import { AskForExtensionModal } from '../modals/AskForExtension';
 import {
 	addCSSClassToFileExplorerEl,
 	removeCSSClassFromFileExplorerEL,
 	removeActiveFolder,
 	setActiveFolder,
 	updateCSSClassesForFolderNote,
-} from 'src/functions/styleFunctions';
+} from './styleFunctions';
 import {
 	getFolderNameFromPathString,
 	getFolderPathFromString,
 	removeExtension,
-} from 'src/functions/utils';
+} from './utils';
 
 
 // eslint-disable-next-line complexity -- covers every file type and storage location
@@ -69,11 +69,7 @@ export async function createFolderNote(
 
 	if (plugin.settings.storageLocation === 'parentFolder') {
 		const parentFolderPath = getFolderPathFromString(folderPath);
-		if (parentFolderPath.trim() === '') {
-			path = `${fileName}${folderNoteType}`;
-		} else {
-			path = `${parentFolderPath}/${fileName}${folderNoteType}`;
-		}
+		path = buildFullPath({ path: parentFolderPath }, fileName + folderNoteType);
 	} else if (plugin.settings.storageLocation === 'vaultFolder') {
 		path = `${fileName}${folderNoteType}`;
 	} else {
@@ -93,7 +89,7 @@ export async function createFolderNote(
 			plugin, folderNoteType, openFile, leaf, folderNote, path, extension,
 		);
 	} else {
-		await plugin.app.fileManager.renameFile(folderNote, path);
+		if (folderNote.path !== path) await plugin.app.fileManager.renameFile(folderNote, path);
 	}
 
 	if (openFile) {
@@ -628,7 +624,7 @@ function adjustFolderPathForStorage(
 }
 
 function buildFullPath(folder: { path: string }, fileName: string): string {
-	return folder.path === '/' ? fileName : `${folder.path}/${fileName}`;
+	return folder.path === '' || folder.path === '/' ? fileName : `${folder.path}/${fileName}`;
 }
 
 function normalizeFolderNoteType(type: string): string {

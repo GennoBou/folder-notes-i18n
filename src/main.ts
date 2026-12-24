@@ -37,6 +37,7 @@ import { registerOverviewCommands } from './obsidian-folder-overview/src/Command
 import { updateOverviewView, updateViewDropdown } from './obsidian-folder-overview/src/main';
 import { FvIndexDB } from './obsidian-folder-overview/src/utils/IndexDB';
 import { updateAllOverviews } from './obsidian-folder-overview/src/utils/functions';
+import { getApi, type FolderNotesApi } from './api';
 
 interface FileExplorerPluginLike extends Plugin {
 	revealInFolder: (file: TAbstractFile) => void;
@@ -91,6 +92,7 @@ export default class FolderNotesPlugin extends Plugin {
 	settingsOpened = false;
 	askModalCurrentlyOpen = false;
 	fvIndexDB!: FvIndexDB;
+	api!: FolderNotesApi;
 	// Folder overview edit buttons that already have a click listener, mapped to the latest
 	// handler, so the MutationObserver in handleOverviewBlock doesn't add a listener per mutation.
 	private overviewEditHandlers: WeakMap<Node, () => void> = new WeakMap();
@@ -106,6 +108,7 @@ export default class FolderNotesPlugin extends Plugin {
 		this.settingsTab = new SettingsTab(this.app, this);
 		this.addSettingTab(this.settingsTab);
 		await this.saveSettings();
+		this.api = getApi(this);
 		this.fvIndexDB = new FvIndexDB(this);
 
 		// Add CSS Classes
@@ -339,7 +342,7 @@ export default class FolderNotesPlugin extends Plugin {
 		const folderNoteOf = (folder: TFolder): TFile | null | undefined =>
 			getFolderNote(this, folder.path);
 		clipboardProto.handleDragOver = function (evt: DragEvent, ...args: unknown[]): void {
-			const { dragManager } = (this as ClipboardManagerLike).app;
+			const { dragManager } = this.app;
 			const draggable = dragManager?.draggable;
 
 			if (draggable?.file instanceof TFolder) {
@@ -356,7 +359,7 @@ export default class FolderNotesPlugin extends Plugin {
 		};
 
 		clipboardProto.handleDrop = function (evt: DragEvent, ...args: unknown[]): void {
-			const { dragManager } = (this as ClipboardManagerLike).app;
+			const { dragManager } = this.app;
 			const draggable = dragManager?.draggable;
 
 			if (draggable?.file instanceof TFolder) {
@@ -573,7 +576,11 @@ export default class FolderNotesPlugin extends Plugin {
 		}
 
 		if (!leaf) return;
-		void workspace.revealLeaf(leaf);
+		if (requireApiVersion('1.7.2')) {
+			await workspace.revealLeaf(leaf);
+		} else {
+			workspace.setActiveLeaf(leaf, { focus: true });
+		}
 	}
 
 	updateOverviewView: typeof updateOverviewView = updateOverviewView;

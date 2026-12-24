@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../i18n';
 import { Setting } from 'obsidian';
 import type { SettingsTab } from './SettingsTab';
 export async function renderPath(settingsTab: SettingsTab): Promise<void> {

@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../../i18n';
 import type FolderNotesPlugin from '../../main';
 import { Setting } from 'obsidian';
 import type { SettingsTab } from '../../settings/SettingsTab';
