@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../i18n';
 import {
 	Notice, PluginSettingTab, TFile, TFolder, requireApiVersion,
 	type App, type SettingDefinitionItem,

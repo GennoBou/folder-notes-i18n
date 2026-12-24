@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../i18n';
 // Credits go to Liam's Periodic Notes Plugin: https://github.com/liamcain/obsidian-periodic-notes and https://github.com/SilentVoid13/Templater
 
 import { AbstractInputSuggest, TFolder, type TAbstractFile } from 'obsidian';

@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../i18n';
 import { Modal, Platform, type App, type TFile } from 'obsidian';
 import type FolderNotesPlugin from '../main';
 import { deleteFolderNote } from '../functions/folderNoteFunctions';

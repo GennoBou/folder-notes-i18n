@@ -1,4 +1,4 @@
-import { t } from 'src/i18n';
+import { t } from '../i18n';
 import { Modal, Setting, type App, type TFolder } from 'obsidian';
 import type FolderNotesPlugin from '../main';
 export default class FolderNameModal extends Modal {
